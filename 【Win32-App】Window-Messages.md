@@ -88,4 +88,4 @@ GetMessageが0以外の値を返す限り、whileループの式はtrueと評価
 
 
 
-**Next:[[【Win32 App】Window Messages|【Win32 App】Window Messages]]**
+**Next:[[【Win32 App】Writing the Window Procedure|【Win32 App】Writing the Window Procedure]]**
