@@ -80,4 +80,13 @@ CREATESTRUCT構造体のlpCreateParamsメンバーはCreateWindowExで指定さ�
 
 最後の関数を呼ぶ目的は、ウインドウのインスタンスデータ内にStateInfoポインタを保持するためです。一度これを行うと、常にウィンドウから[GetWindowLongPtr](https://msdn.microsoft.com/library/windows/desktop/ms633585)を呼ぶことによってポインタにアクセスすることができます。
 
+各々のウィンドウは自身のインスタンスデータを保持しています。よって、複数のウィンドウの作成とそれぞれのウインドウに自身のインスタンスデータ構造体を渡す事ができます。この手法はウィンドウクラスの定義と一つ以上のウインドウクラスの作成に特に有効です。例えば、カスタムコントロールクラスを作成する場合などです。小さなヘルパー関数で[GetWindowLongPtr](https://msdn.microsoft.com/library/windows/desktop/ms633585)呼び出しをラップすると便利です。(`inline StateInfo* GetAppState(HWND hwnd)`)
+
+
+# An Object-Oriented Approach
+
+このアプローチはさらに拡張できます。ウィンドウのステート情報を保持したデータ構造体を既に定義しています。このデータ構造体に、データ操作をするメンバー関数を提供することは理にかなっています。
+
+**Next:[[【Win32 App】Module 2. Using COM in Your Windows-Based Program|【Win32 App】Module 2. Using COM in Your Windows-Based Program]]**
+
 
