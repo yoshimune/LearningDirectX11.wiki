@@ -87,3 +87,5 @@ GetMessageが0以外の値を返す限り、whileループの式はtrueと評価
 次の疑問は、PostQuitMessageはいつ呼び出されるかということです。この問題については[Closing the Window](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/closing-the-window)で解説します。しかし、最初にウィンドウプロシージャを記述する必要があります。
 
 
+
+**Next:[[【Win32 App】Window Messages|【Win32 App】Window Messages]]**
