@@ -1,4 +1,4 @@
-This page refers to 【[What Is a COM Interface?](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/what-is-a-com-interface-)】
+This page refers to 【[Initializing the COM Library?](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/initializing-the-com-library)】
 
 
 COMを使うWindowsプログラムのうちいくつかは、COMライブラリを[CoInitializeEx](https://msdn.microsoft.com/library/windows/desktop/ms695279)を呼び出して初期化する必要があります。COMインターフェイスを使用するスレッドは、それぞれ個別にこの関数を呼び出す必要があります。**CoInitializeEx**は以下のとおりです。
