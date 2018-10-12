@@ -53,4 +53,57 @@ if(pDrawable)
 }
 ```
 
-ここでは、IDrawableポインタの配列をループする例を示します。配列は
+ここでは、IDrawableポインタの配列をループする例を示します。配列内のオブジェクトが`IDrawable`を継承する限り、配列にはシェイプ、ビットマップ、その他のグラフィックオブジェクトの異種が含まれている場合があります。
+
+```cpp
+void DrawSomeShapes(IDrawable **drawableArray, size_t count)
+{
+    for(size_t i = 0 ; i < count ; i++)
+    {
+        drawableArray[i]->Draw();
+    }
+}
+```
+
+COMのキーポイントは、コードの呼び出し側からは派生クラスの型を決して見ないことです。別の言い方をすると、`Shape`型や`Bitmap`型の変数を宣言しないということです。シェイプとビットマップに関する全てのオペレーションは、`IDrawable`を使って作用させます。この方法では、COMはインターフェイスと実装の厳格な分離を維持します。呼び出し側のコードを変更することなく、`Shape`と`Bitmap`の実装を変更する（たとえば、バグ修正や機能追加など）ことができます。
+
+C++の実装では、インターフェイスはクラスか構造体を使って宣言します。
+
+>このトピックでのサンプルコードは、一般的な概念を伝えるためのもので、実際の慣習ではありません。新しいCOMインターフェイスを定義することは、このシリーズの責任範囲を超えています。しかし、ヘッダーファイルに直接インターフェイスを定義することはありません。代わりに、COMインターフェイスはInterface Definition Language(IDL)と呼ばれるものを使って定義されます。IDLファイルはIDLコンパイラで処理され、C++のヘッダファイルを生成します。
+
+```cpp
+class IDrawable
+{
+public:
+    virtual void Draw() = 0;
+}
+```
+
+COMを利用するとき、重要なのは「インターフェイスはオブジェクトではない」ということを覚えておくことです。インターフェイスは、オブジェクトが実装しなくてはならないメソッドの集合です。いくつかのオブジェクトは、`Shape`と`Bitmap`の例で見せたように、同じインターフェイスを実装できます。更に、一つのオブジェクトはいくつかのインターフェイスを実装することができます。例えば、グラフィックライブラリはグラフィックオブジェクトのセーブとロードを行う`ISerializable`インターフェイスを定義している場合があります。  
+次のクラス宣言を考えてみましょう。
+
+```cpp
+// An interface for serialisation
+class ISerializable
+{
+public:
+    virtual void Load(PCWSTR filename) = 0;    // load from file.
+    virtual void Save(PCWSTR filename) = 0;    // save to file.
+};
+
+// Declarations of drawable object types;
+
+class Shape : public IDrawable
+{
+    ...
+};
+
+class Bitmap : public IDrawable, public ISerializable
+{
+    ...
+};
+```
+
+この例では、`Bitmap`クラスは`ISerializable`を実装しています。プログラムはこのメソッドを使ってビットマップをセーブ・ロードすることができます。しかし、`Shape`クラスは`ISerializable`を実装していません。よって、機能を公開していません。
+
+
