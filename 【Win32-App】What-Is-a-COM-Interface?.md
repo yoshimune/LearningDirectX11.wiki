@@ -107,3 +107,4 @@ class Bitmap : public IDrawable, public ISerializable
 この例では、`Bitmap`クラスは`ISerializable`を実装しています。プログラムはこのメソッドを使ってビットマップをセーブ・ロードすることができます。しかし、`Shape`クラスは`ISerializable`を実装していません。よって、機能を公開していません。
 
 
+**Next:[[【Win32 App】Initializing the COM Library|【Win32 App】Initializing the COM Library]]**
