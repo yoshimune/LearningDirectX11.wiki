@@ -39,4 +39,4 @@ CoInitilizeExが成功した場合は、[CoUnInitialize](https://msdn.microsoft.
 CoUninitialize();
 ```
 
-**Next:[[【Win32 App】Error Codes in COM|【Win32 App】Error Codes in COM]]**
+**Next:[[Win32 App Error Codes in COM|Win32 App Error Codes in COM]]**
