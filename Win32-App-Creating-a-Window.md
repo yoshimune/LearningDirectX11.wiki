@@ -128,4 +128,4 @@ ShowWindow(hwnd, nCmdShow);
 
 ウィンドウは作成されました。ウィンドウにはなんのコンテンツも含まれていません。実際のGUIアプリケーションでは、ユーザーとOSからのイベントに反応を返します。次のセクションでは、ウィンドウメッセージがこの種の対話性を提供する方法について説明します。
 
-**Next:[[【Win32 App】Window Messages|【Win32 App】Window Messages]]**
+**Next:[[Win32 App Window Messages|Win32 App Window Messages]]**
