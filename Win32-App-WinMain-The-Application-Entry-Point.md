@@ -39,4 +39,4 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 ```
 
 
-**Next:[[【Win32 App】Module 1. Your First Windows Program|【Win32 App】Module 1. Your First Windows Program]]**
+**Next:[[Win32 App Module 1. Your First Windows Program|Win32 App Module 1. Your First Windows Program]]**
