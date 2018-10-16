@@ -24,4 +24,4 @@ IUnknownインターフェイスは以下のメソッドを定義します。
 
 
 
-**Next:[[【Win32 App】Managing the Lifetime of an Object|【Win32 App】Managing the Lifetime of an Object]]**
+**Next:[[Win32 App Managing the Lifetime of an Object|Win32 App Managing the Lifetime of an Object]]**
