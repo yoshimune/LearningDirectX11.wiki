@@ -44,4 +44,4 @@ FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
 ペインティングが終了したら[EndPaint](https://msdn.microsoft.com/library/windows/desktop/dd162598)関数を呼び出します。この関数は更新領域をクリアします。また、Windowsにウィンドウのペイントが完了したことを通知します。
 
 
-**Next:[[【Win32 App】Closing the Window|【Win32 App】Closing the Window]]**
+**Next:[[Win32 App Closing the Window|Win32 App Closing the Window]]**
