@@ -29,4 +29,4 @@ case WM_DESTROY:
 ```
 
 
-**Next:[[【Win32 App】Managing Application State|【Win32 App】Managing Application State]]**
+**Next:[[Win32 App Managing Application State|Win32 App Managing Application State]]**
