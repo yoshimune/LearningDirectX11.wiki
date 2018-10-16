@@ -20,4 +20,4 @@ COMは習得するのが難しいと言われています。そして、COMを�
 
 
 
-**Next:[[【Win32 App】What Is a COM Interface?|【Win32 App】What Is a COM Interface?]]**
+**Next:[[Win32 App What Is a COM Interface?|Win32 App What Is a COM Interface?]]**
