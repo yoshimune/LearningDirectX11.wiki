@@ -38,4 +38,4 @@ else
 ```
 
 
-**Next:[[【Win32 App】Creating an Object in COM|【Win32 App】Creating an Object in COM]]**
+**Next:[[Win32 App Creating an Object in COM|Win32 App Creating an Object in COM]]**
