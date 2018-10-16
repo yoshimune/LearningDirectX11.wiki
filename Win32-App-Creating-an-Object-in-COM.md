@@ -73,4 +73,4 @@ else
 CoCreateInstanceはまたCOM+ カタログかside-by-side(SxS)マニフェストからの情報を使用することができます。それにかかわらず、詳細は呼び出し側にとっては透過的です。詳細は[COM Clients and Servers](https://msdn.microsoft.com/library/windows/desktop/ms683835)を参照してください。
 
 
-**Next:[[【Win32 App】Example: The Open Dialog Box|【Win32 App】Example: The Open Dialog Box]]**
+**Next:[[Win32 App Example: The Open Dialog Box|Win32 App Example: The Open Dialog Box]]**
