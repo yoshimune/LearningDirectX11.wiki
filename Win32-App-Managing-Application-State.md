@@ -87,6 +87,6 @@ CREATESTRUCT構造体のlpCreateParamsメンバーはCreateWindowExで指定さ�
 
 このアプローチはさらに拡張できます。ウィンドウのステート情報を保持したデータ構造体を既に定義しています。このデータ構造体に、データ操作をするメンバー関数を提供することは理にかなっています。
 
-**Next:[[【Win32 App】Module 2. Using COM in Your Windows-Based Program|【Win32 App】Module 2. Using COM in Your Windows-Based Program]]**
+**Next:[[Win32 App Module 2. Using COM in Your Windows-Based Program|Win32 App Module 2. Using COM in Your Windows-Based Program]]**
 
 
