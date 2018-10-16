@@ -73,4 +73,4 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR pCmdLine, int nCmdShow
 この例ではオブジェクト作成の種類（汎用CoCreateInstance関数）とCommon Item Dialog オブジェクトに指示をだすメソッドを説明しました。
 
 
-**Next:[[【Win32 App】Managing the Lifetime of an Object|【Win32 App】Managing the Lifetime of an Object]]**
+**Next:[[Win32 App Managing the Lifetime of an Object|Win32 App Managing the Lifetime of an Object]]**
