@@ -45,4 +45,4 @@ return DefWindowProc(hwnd, uMsg, wParam, lParam);
 * 非同期プロシージャコールを使用する
 
 
-**Next:[[【Win32 App】Painting the Window|【Win32 App】Painting the Window]]**
+**Next:[[Win32 App Painting the Window|Win32 App Painting the Window]]**
