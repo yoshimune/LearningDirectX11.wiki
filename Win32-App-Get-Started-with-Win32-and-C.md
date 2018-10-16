@@ -20,4 +20,4 @@ DirectX11のアプリケーションを作成する前に、C++によりWindows�
 このシリーズでは、読者がC++を習得していることを前提としています。Windowsプログラミング経験は不要です。もしC++未経験の場合は、[Visual C++ Developer Center](http://msdn.microsoft.com/visualc/default.aspx)を参考にしてください。
 
 
-**Next:[[【Win32 App】WinMain: The Application Entry Point|【Win32 App】WinMain: The Application Entry Point]]**
+**Next:[[Win32 App WinMain The Application Entry Point|Win32 App WinMain The Application Entry Point]]**
