@@ -90,4 +90,4 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 プログラムは`WindoeProc`関数を明示的に呼ばないことに注意してください。ほとんどのアプリケーションロジックが定義される場所であっても、呼び出しません。Windowsはメッセージを通してプログラムとやりとりします。Whileループ内のコードはこのプロセスを駆動します。プログラムが[DispatchMessage](https://msdn.microsoft.com/library/windows/desktop/ms644934)を呼び出すたびに、間接的にWindowsが各メッセージに対してWindowProc関数を呼び出すようにします。
 
-**Next:[[【Win32 App】Creating a Window|【Win32 App】Creating a Window]]**
+**Next:[[Win32 App Creating a Window|Win32 App Creating a Window]]**
