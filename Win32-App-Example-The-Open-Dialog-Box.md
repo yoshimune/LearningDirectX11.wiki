@@ -56,7 +56,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR pCmdLine, int nCmdShow
 
 ビルドが通らない場合は プロジェクト→構成プロパティ→全般→文字セット→Unicode文字セットを使用する に設定してください。
 
-![]()
+![1](images/Win32-App-Example-The-Open-Dialog-Box/1.png)
 
 このコードは後のモジュールで説明するコンセプトをいくつか使っています。なので、全部理解できなくても心配しないでください。ここではコードの基本的な部分を説明します。
 
