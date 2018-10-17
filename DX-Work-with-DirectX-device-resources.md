@@ -116,5 +116,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 }
 ```
 
+-----
 
+# Get an interface for the Direct3D device and context
+
+Direct3Dを使用する最初のステップはDirect3Dハードウェア（GPU）のインターフェイスを取得することです。[ID3D11Device](https://msdn.microsoft.com/library/windows/desktop/dn280493)と[ID3D11DeviceContext](https://msdn.microsoft.com/library/windows/desktop/dn280498)のインスタンスに代表されます。前者はGPUリソースの仮想表現であり、後者はデバイスに依存しない、レンダリングパイプラインとプロセスの抽象表現です。ここでは、簡単な方法を考えます。**ID3D11Device**は、稀に呼ばれるグラフィックスメソッドを含みます。通常はレンダリング発生前に、描画を開始するためにひつようなリソースの要求と設定を行います。  
+一方、**ID3D11DeviceContext**は毎フレーム呼ばれます。バッファのロード、別のリソースの参照、合成方法の変更、ラスタライザステート、シェーダーの管理、これらのリソースがステートとシェーダを通過した結果を描画する、などです。
+
+これらは、このfeature levelを設定するプロセスで最も重要なパートのうちの一つです。feature levelはDirectXにサポートする最小のハードウェアレベルを通知します。
+
+Direct3Dデバイスとデバイスコンテキスト両方の参照(ポインタ)を入手し、それらをclass-level変数としてDeviceResourcesインスタンス(ComPtr)に格納してください。これらは、いつでも必要なときにDirect3Dデバイスかデバイスコンテキストを参照できます。
 
