@@ -103,7 +103,17 @@ if (hwnd == nullptr)
 ウィンドウデスクトップアプリモデルはWIndowsメッセージループのフックを含んでいます。"StaticWindowProc"関数を記述してウィンドウイベントを処理し、メインプログラムのループをループからはずす必要があります。これは必ず静的関数である必要があります。Windowsは外部クラスのコンテキストからこの関数を呼ぶためです。以下は、極力簡単にしたstatic message processing functionの例です。
 
 ```cpp
-
+// Windows procedure
+LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch (message)
+	{
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		break;
+	}
+	return DefWindowProc(hWnd, message, wParam, lParam);
+}
 ```
 
 
