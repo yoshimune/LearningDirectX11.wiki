@@ -55,3 +55,247 @@ std::unique_ptr<MyAwesomeNewSceneRenderer> m_sceneRenderer;
 **CreateDeviceDependentResources** は、[ID3D11Device](https://msdn.microsoft.com/library/windows/desktop/dn280493)呼び出しを使ってシーンとリソース初期化のための全てのオペレーションを統合します。このメソッドは、Direct3Dデバイスがシーンの初期化がされた（または再生成された）ことを前提としています。全てのシーンの特定のグラフィックリソースを再生成または再ロードします。vertex,pixelシェーダー、頂点・インデックスバッファ、その他のリソース（例えば、テクスチャとそれに対応するビュー）などです。
 
 **CreateDeviceDependentResources**を見てみましょう
+
+```cpp
+void Renderer::CreateDeviceDependentResources()
+{
+    // Compile shaders using the Effects library.
+    auto CreateShadersTask = Concurrency::create_task(
+            [this]( )
+            {
+                CreateShaders();
+            }
+        );
+
+    // Load the geometry for the spinning cube.
+    auto CreateCubeTask = CreateShadersTask.then(
+            [this]()
+            {
+                CreateCube();
+            }
+        );
+}
+
+void Renderer::CreateWindowSizeDependentResources()
+{
+    // Create the view matrix and the perspective matrix.
+    CreateViewAndPerspective();
+}
+```
+
+ディスクからリソース（リソースはコンパイルされたシェーダーオブジェクト(CSOまたは.cso)かテクスチャのようなもの）をロードするときは非同期で行われます。これは(別のタスクセットアップのような)別の仕事を同じ時間にすることを許可します。メインループはブロックされません。なにかおもしろいもの（たとえばゲームのローディングアニメーション）をユーザーに対して表示し続けることが可能です。  
+Concurrency::Tasks はWindows8から利用が可能なAPIです。非同期ローディングタスクのカプセル化に使われるラムダ構文に注意してください。これらのラムダ式はオフスレッドと呼ばれる関数を代表します。よって、現在のクラスオブジェクト(this)のポインタは明示的に取得されます。
+
+以下は、バイトコードで書かれたシェーダーをロード方法を示したサンプルです。
+
+```cpp
+HRESULT hr = S_OK;
+
+// Use the Direct3D device to load resources into graphics memory.
+ID3D11Device* device = m_deviceResources->GetDevice();
+
+// You'll need to use a file loader to load the shader bytecode. In this
+// example, we just use the standard library.
+FILE* vShader, * pShader;
+BYTE* bytes;
+
+size_t destSize = 4096;
+size_t bytesRead = 0;
+bytes = new BYTE[destSize];
+
+fopen_s(&vShader, "CubeVertexShader.cso", "rb");
+bytesRead = fread_s(bytes, destSize, 1, 4096, vShader);
+hr = device->CreateVertexShader(
+    bytes,
+    bytesRead,
+    nullptr,
+    &m_pVertexShader
+    );
+
+D3D11_INPUT_ELEMENT_DESC iaDesc [] =
+{
+    { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+    { "COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+};
+
+hr = device->CreateInputLayout(
+    iaDesc,
+    ARRAYSIZE(iaDesc),
+    bytes,
+    bytesRead,
+    &m_pInputLayout
+    );
+
+delete bytes;
+
+
+bytes = new BYTE[destSize];
+bytesRead = 0;
+fopen_s(&pShader, "CubePixelShader.cso", "rb");
+bytesRead = fread_s(bytes, destSize, 1, 4096, pShader);
+hr = device->CreatePixelShader(
+    bytes,
+    bytesRead,
+    nullptr,
+    m_pPixelShader.GetAddressOf()
+    );
+
+delete bytes;
+
+CD3D11_BUFFER_DESC cbDesc(
+    sizeof(ConstantBufferStruct),
+    D3D11_BIND_CONSTANT_BUFFER
+    );
+
+hr = device->CreateBuffer(
+    &cbDesc,
+    nullptr,
+    m_pConstantBuffer.GetAddressOf()
+    );
+
+fclose(vShader);
+fclose(pShader);
+```
+
+vertexとindexバッファの作り方の例です
+
+```cpp
+HRESULT Renderer::CreateCube()
+{
+    HRESULT hr = S_OK;
+
+    // Use the Direct3D device to load resources into graphics memory.
+    ID3D11Device* device = m_deviceResources->GetDevice();
+
+    // Create cube geometry.
+    VertexPositionColor CubeVertices[] =
+    {
+        {DirectX::XMFLOAT3(-0.5f,-0.5f,-0.5f), DirectX::XMFLOAT3(  0,   0,   0),},
+        {DirectX::XMFLOAT3(-0.5f,-0.5f, 0.5f), DirectX::XMFLOAT3(  0,   0,   1),},
+        {DirectX::XMFLOAT3(-0.5f, 0.5f,-0.5f), DirectX::XMFLOAT3(  0,   1,   0),},
+        {DirectX::XMFLOAT3(-0.5f, 0.5f, 0.5f), DirectX::XMFLOAT3(  0,   1,   1),},
+
+        {DirectX::XMFLOAT3( 0.5f,-0.5f,-0.5f), DirectX::XMFLOAT3(  1,   0,   0),},
+        {DirectX::XMFLOAT3( 0.5f,-0.5f, 0.5f), DirectX::XMFLOAT3(  1,   0,   1),},
+        {DirectX::XMFLOAT3( 0.5f, 0.5f,-0.5f), DirectX::XMFLOAT3(  1,   1,   0),},
+        {DirectX::XMFLOAT3( 0.5f, 0.5f, 0.5f), DirectX::XMFLOAT3(  1,   1,   1),},
+    };
+    
+    // Create vertex buffer:
+    
+    CD3D11_BUFFER_DESC vDesc(
+        sizeof(CubeVertices),
+        D3D11_BIND_VERTEX_BUFFER
+        );
+
+    D3D11_SUBRESOURCE_DATA vData;
+    ZeroMemory(&vData, sizeof(D3D11_SUBRESOURCE_DATA));
+    vData.pSysMem = CubeVertices;
+    vData.SysMemPitch = 0;
+    vData.SysMemSlicePitch = 0;
+
+    hr = device->CreateBuffer(
+        &vDesc,
+        &vData,
+        &m_pVertexBuffer
+        );
+
+    // Create index buffer:
+    unsigned short CubeIndices [] = 
+    {
+        0,2,1, // -x
+        1,2,3,
+
+        4,5,6, // +x
+        5,7,6,
+
+        0,1,5, // -y
+        0,5,4,
+
+        2,6,7, // +y
+        2,7,3,
+
+        0,4,6, // -z
+        0,6,2,
+
+        1,3,7, // +z
+        1,7,5,
+    };
+
+    m_indexCount = ARRAYSIZE(CubeIndices);
+
+    CD3D11_BUFFER_DESC iDesc(
+        sizeof(CubeIndices),
+        D3D11_BIND_INDEX_BUFFER
+        );
+
+    D3D11_SUBRESOURCE_DATA iData;
+    ZeroMemory(&iData, sizeof(D3D11_SUBRESOURCE_DATA));
+    iData.pSysMem = CubeIndices;
+    iData.SysMemPitch = 0;
+    iData.SysMemSlicePitch = 0;
+    
+    hr = device->CreateBuffer(
+        &iDesc,
+        &iData,
+        &m_pIndexBuffer
+        );
+
+    return hr;
+}
+```
+
+この例ではメッシュまたはテクスチャをロードしていません。ゲーム固有のメッシュとテクスチャタイプをロードするためのメソッドを作成し、非同期で呼び出す必要があります。
+
+また、シーンごとのconstant bufferの初期値もここに設定してください。この例でのシーンごとのconstant buffer は固定のライトまたは別の静的シーンの要素とデータを含みます。
+
+# Implement the CreateWindowSizeDependentResources method
+
+**CreateWindowSizeDependentResources** メソッドは、ウィンドウサイズ・回転・解像度が変更されたときに毎時呼ばれます。
+
+ウィンドウサイズリソースは次のように更新されます。_static message proc_がウインドウステートの変更を支持するイベントのうち実行可能な一つを取得します。メインループは次にイベントについて知らされ、メインクラスのインスタンスで**CreateWindowSizeDependentResources**を呼びます。次に、シーンレンダラクラスで**CreateWindowSizeDependentResources**の実装を呼びます。
+
+このメソッドの最初の仕事は、ウィンドウプロパティの変更によってビジュアルが混乱、または使用不可となっていないことを確認することです。この例では、リサイズ・回転したウィンドウに応じてプロジェクション行列を新しいFOVで更新します。
+
+既に、**DeviceResources**内のウィンドウリソースの作成コードを見ています。それはスワップチェーン（とバックバッファ）とレンダーターゲットビューです。これはどうやってレンダラがアスペクト比に応じた変更を行うかという例です。
+
+```cpp
+void Renderer::CreateViewAndPerspective()
+{
+    // Use DirectXMath to create view and perspective matrices.
+
+    DirectX::XMVECTOR eye = DirectX::XMVectorSet(0.0f, 0.7f, 1.5f, 0.f);
+    DirectX::XMVECTOR at  = DirectX::XMVectorSet(0.0f,-0.1f, 0.0f, 0.f);
+    DirectX::XMVECTOR up  = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.f);
+
+    DirectX::XMStoreFloat4x4(
+        &m_constantBufferData.view,
+        DirectX::XMMatrixTranspose(
+            DirectX::XMMatrixLookAtRH(
+                eye,
+                at,
+                up
+                )
+            )
+        );
+
+    float aspectRatio = m_deviceResources->GetAspectRatio();
+
+    DirectX::XMStoreFloat4x4(
+        &m_constantBufferData.projection,
+        DirectX::XMMatrixTranspose(
+            DirectX::XMMatrixPerspectiveFovRH(
+                DirectX::XMConvertToRadians(70),
+                aspectRatio,
+                0.01f,
+                100.0f
+                )
+            )
+        );
+}
+```
+
+もしシーンが特定のアスペクト比に依存するコンポーネントのレイアウト持っていた場合、これはそれらをアスペクト比に合わせて並べ替える場所となります。ここでまた、ポストプロセッシング動作の設定を変更することもできます。
