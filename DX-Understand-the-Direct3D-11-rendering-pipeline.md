@@ -302,5 +302,30 @@ void Renderer::CreateViewAndPerspective()
 
 # Implement the Update method
 
-今回のケースでは、**Update**メソットはゲームループ1回毎に呼ばれます。メインクラスの同じ名前のメソッドから呼ばれます。
+今回のケースでは、**Update**メソッドはゲームループ1回ごとに呼ばれます。同じ名前のメインクラスメソッドから呼ばれます。前回のフレームからの経過時間（または経過ステップ数）を元にジオメトリとゲームステートを更新する、という単純な目的があります。この例では、単純にキューブを回転させています。実際のゲームシーンでは、このメソッドは、ゲームステートのチェック、フレームごと（または別の動的要因）にコンスタントバッファ・ジオメトリバッファ、その他のメモリ上のアセットを更新するための多くのコードを含みます。CPUとGPU間やり取りはオーバーヘッドを含んでいるので、実際に最後のフレームから変更があるバッファのみ更新されているということを確認してください。コンスタントバッファは効率よくするため必要に応じてまとめたり分割したりできます。
+
+```cpp
+void Renderer::Update()
+{
+    // Rotate the cube 1 degree per frame.
+    DirectX::XMStoreFloat4x4(
+        &m_constantBufferData.world,
+        DirectX::XMMatrixTranspose(
+            DirectX::XMMatrixRotationY(
+                DirectX::XMConvertToRadians(
+                    (float) m_frameCount++
+                    )
+                )
+            )
+        );
+
+    if (m_frameCount == MAXUINT)  m_frameCount = 0;
+}
+```
+
+このケースでは、**Rotate**がコンスタントバッファを新しい回転行列をキューブに与えて更新しています。この行列は、vertex shaderステージで頂点毎に乗算されます。このメソッドが毎フレームごとに呼ばれるため、動的定数とvertex bufferを更新するメソッドを集約したり、グラフィックスパプラインによる変換のためにシーン内のオブジェクトを準備するその他の走査を実行するのに適しています。
+
+# Implenent the Render method
+
+このメソッドは、**Update**が終わった後、ゲームループ1回ごとに呼ばれます。**Update**のように、**Render**メソッドはまたメインクラスから呼ばれます。これは、フレームが[ID3D11DeviceContext](https://msdn.microsoft.com/library/windows/desktop/dn280498)インスタンスでメソッドを使うために、グラフィックスパイプラインが構築され処理されるメソッドです。これにより[ID3D11DeviceContext::DrawIndexed](https://msdn.microsoft.com/library/windows/desktop/ff476409)の最終コールを終了します。この呼出（または別の似た**ID3D11DeviceContext** で定義された **Draw**コール）が実際にパイプライン上実行することを理解することが重要です。特に、これはDirect3DがGPUとやり取りするとき
 
