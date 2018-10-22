@@ -5,3 +5,75 @@
 * **Vertex Shader**
   * シーン上のそれぞれの頂点毎に実行します。このシェーダーは呼び出し元のアプリケーションによって提供される頂点バッファ要素で実行されます。ピクセル位置にラスタライズされる4要素の位置ベクトルを最小限にします。
 * **Pixel Shader**
+  * レンダーターゲットの各ピクセルごとに実行されます。このシェーダーは、事前のシェーダーステージ（単純なパイプラインの場合は、頂点シェーダ）からラスタライズされた座標を受け取ります。また、レンダーターゲットに書き込むピクセルのカラー（4要素の値）を返します。
+
+この例では、ジオメトリを描画するだけのとても基本的な頂点・ピクセルシェーダと、基本的なライト計算を行うもう少し複雑なシェーダを含みます。
+
+シェーダープログラムは_Microsoft High Level Shader Language(HLSL)_で書かれています。HLSL構文はC言語に似ています。しかし、ポインタはありません。シェーダープログラムはとてもコンパクト・効果的でなくてはなりません。もしシェーダーコンパイルにが多すぎる指示があった場合、実行されず、エラーが帰ってきます（許可されている正確な数は[Direct3D feature level](https://msdn.microsoft.com/library/windows/desktop/ff476876)を参照）。
+
+Direct3D内では、シェーダーは実行時にコンパイルされません。シェーダーはプログラムがコンパイルされたときにコンパイルされます。アプリケーションがVisualStudioでコンパイルされたとき、HLSLはCSO(.cso)ファイルにコンパイルされます。csoファイル描画前にはアプリケーションによってロードされ、GPUメモリ上に配置されなくてはなりません。パッケージがしたときにこれらのCSOファイルを含んでいることを確認してください。これらは単にメッシュやテクスチャのような資産です。
+
+# Understand HLSL semantics
+
+話を進める前に、HLSLセマンティクスについて議論することが重要です。なぜなら、セマンティクスは通常新しくDirect3Dを開発する人が混乱するポイントです。HLSLセマンティクスは、アプリケーションとシェーダープログラム間での値を受け渡しの識別をする文字列です。しかし、セマンティクスは様々な値（文字列）をとることができます。ベスト・プラクティスは`POSITION`や`COLOR`のような使い方を支持する文字列を使うことです。コンスタントバッファやインプットレイアウトを構築するときにこれらのセマンティクスを割り当てます。また、同じような値を見分けることに利用するために、0-7の番号をセマンティクスに追加できます。例えば、`COLOR0`、`COLOR3`、`COLOR2`...
+
+"SV_"という接頭辞がついたセマンティクスは、シェーダープログラムによって書かれたシステム値セマンティクスです。ゲーム自身（CPUで動いている）は変更できません。典型的には、これらのセマンティクスはグラフィックスパイプライン内の別のシェーダーステージから入力または出力された値を含みます。もしくはGPUから完全に生成されます。
+
+更に、`SV_`セマンティクスは、シェーダーステージから入力または出力指定に使われたときの別の動作をもっています。例えば、`SV_POSITION`(output)は頂点データステージで変換された頂点データを含みます。また、`SV_POSITION`(input)はGPUによってラスタライズステージで保管されたピクセルの位置を含みます。
+
+HLSLのセマンティクスを少し紹介します。
+
+* 頂点バッファの`POSITION`。`SV_POSITION`はピクセル位置をピクセルシェーダーに提供し、ゲームプログラムによって書き換えできません。
+* `NORMAL`は頂点シェーダーから法線情報を提供します。
+* `TEXCOORD`はシェーダーにテクスチャUV座標を提供します。
+* `COLOR` はシェーダーにRGBA情報を供給します。これは座標情報も同様に扱い、ラスタライゼーション中の補間値を含みます。セマンティクスはカラーデータの識別を簡単に手助けします。
+* `SV_Target` はピクセルシェーダーからターゲットテクスチャ、または別のピクセルバッファに書き込みます
+
+# Read from the constant buffers
+
+いくつかのシェーダーは、コンスタントバッファがアタッチされている場合、コンスタントバッファから読まれます。この例では、頂点シェーダーのみコンスタントバッファに割り当てられています。
+
+コンスタントバッファは２つの場所で宣言されています。C++コードと、対応するHLSLファイルです。
+
+以下は、コンスタントバッファストラクトをC++でどう宣言するかという例です。
+
+```cpp
+typedef struct _constantBufferStruct {
+    DirectX::XMFLOAT4X4 world;
+    DirectX::XMFLOAT4X4 view;
+    DirectX::XMFLOAT4X4 projection;
+} ConstantBufferStruct;
+```
+
+C++でコンスタントバッファ構造体を宣言したとき、確実に全てのデータが16byte境界に整列している必要があります。これを実現する最も簡単な方法は、**XMFLOAT4**や**XMFLOAT4X4**[DirectXMath](https://msdn.microsoft.com/library/windows/desktop/hh437833)を使用することです。static assertでバッファの整列ミスを防ぐことができます。
+
+```cpp
+// Assert that the constant buffer remains 16-byte aligned.
+static_assert((sizeof(ConstantBufferStruct) % 16) == 0, "Constant Buffer size must be 16-byte aligned");
+```
+
+この行のコードはコンパイル時に、**ConstantBufferStruct**が16byte長になっていない場合にエラーを出します。コンスタントバッファの割当とパッキングに関しての詳細は[Packing](https://msdn.microsoft.com/library/windows/desktop/bb509632)または[Rules for Constant Variables](https://msdn.microsoft.com/library/windows/desktop/bb509632)を参照してください。
+
+以下はHLSLシェーダー内でコンスタントバッファをどうやって宣言するかという例です。
+
+```cpp
+cbuffer ModelViewProjectionConstantBuffer : register(b0)
+{
+    matrix mWorld;      // world matrix for object
+    matrix View;        // view matrix
+    matrix Projection;  // projection matrix
+};
+```
+
+全てのバッファ（constant, texture, sampler, 他）は、GPUがアクセスできるように、レジスタ定義を持っていなくてはなりません。それぞれのシェーダーステージは15のコンスタントバッファを許可し、それぞれのバッファは4096の定数値を保持することができます。register-usage 宣言の構文は以下のとおりです。
+
+* c*#*: コンスタントバッファ(cbuffer)
+* t*#*: テクスチャバッファ(tbuffer)
+* s*#*: サンプラーバッファ（サンプラーはテクスチャリソースからテクセルを取得する動作の定義）
+
+例えば、HLSLのピクセルシェーダーはテクスチャとサンプラーをインプットとして持っているかもしれません。
+
+```cpp
+Texture2D simpleTexture : register(t0);
+SamplerState simpleSampler : register(s0);
+```
