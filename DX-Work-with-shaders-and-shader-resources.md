@@ -77,3 +77,76 @@ cbuffer ModelViewProjectionConstantBuffer : register(b0)
 Texture2D simpleTexture : register(t0);
 SamplerState simpleSampler : register(s0);
 ```
+
+Direct3D 11 での頂点データの通常のフォーマットはありません。代わりに、自身の頂点データレイアウトを記述して定義します。データフィールドは[ID3D11 INPUT ELEMENT DESC](https://msdn.microsoft.com/library/windows/desktop/ff476180)を使って定義されます。ここでは、先行する構造体と同じ頂点フォーマットで記述された単純なインプットレイアウトを見せます。
+
+```cpp
+D3D11_INPUT_ELEMENT_DESC iaDesc [] =
+{
+    { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+    { "COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+};
+
+hr = device->CreateInputLayout(
+    iaDesc,
+    ARRAYSIZE(iaDesc),
+    bytes,
+    bytesRead,
+    &m_pInputLayout
+    );
+```
+
+もし、例示のコードの変更時に頂点フォーマットにデータを追加する場合は、インプットレイアウトも合わせて更新してください。そうしないとシェーダーはそれを解釈できません。以下のように変更できます。
+
+```cpp
+typedef struct _vertexPositionColorTangent
+{
+    DirectX::XMFLOAT3 pos;
+    DirectX::XMFLOAT3 normal;
+    DirectX::XMFLOAT3 tangent;
+} VertexPositionColorTangent;
+```
+
+このケースでは、インプットレイアウト定義を以下のように変更します。
+
+```cpp
+D3D11_INPUT_ELEMENT_DESC iaDescExtended[] =
+{
+    { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+    { "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+    { "TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT,
+    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+};
+
+hr = device->CreateInputLayout(
+    iaDesc,
+    ARRAYSIZE(iaDesc),
+    bytes,
+    bytesRead,
+    &m_pInputLayoutExtended
+    );
+```
+
+それぞれのインプットレイアウト要素定義は`POSITION`や`NORMAL`といった文字列のプレフィックスです。これはこのトピックの前の方で解説したセマンティクスです。これは、GPUが頂点を処理するときにその要素を識別するのに役立つハンドルのようなものです。頂点要素に共通の意味のある名前を選択します。
+
+コンスタントバッファとともに、頂点シェーダーは頂点要素から定義された対応するバッファを持ちます。（そのため、インプットレイアウト作成時に頂点シェーダーリソースに参照を提供します。Direct3Dは頂点ごとのデータレイアウトをシェーダー入力構造体とともに検証します）。セマンティクスがインプットレイアウト定義とこのHLSLバッファ宣言との間でどうやって一致するかに注意してください。しかし、`COLOR`は0個の追加です。もし`COLOR`要素をひとつだけの場合は0を追加する必要はありません。しかし、将来的により多くのカラー要素を追加するというケースに備えて、追加することをお勧めします。
+
+```cpp
+struct VS_INPUT
+{
+    float3 vPos   : POSITION;
+    float3 vColor : COLOR0;
+};
+```
+
+# Pass data between shaders
+
+シェーダーはインプットタイプと変換されるアウトプットタイプをメイン関数から取得します。頂点シェーダーは前のセクションで定義します。インプットタイプはVS_INPUT構造体です。そして適合するインプットレイアウトとC++構造体を定義します。構造体の配列は**CreateCube**メソッド内で頂点バッファの作成に使われます。
+
