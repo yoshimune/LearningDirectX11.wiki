@@ -327,5 +327,94 @@ void Renderer::Update()
 
 # Implenent the Render method
 
-このメソッドは、**Update**が終わった後、ゲームループ1回ごとに呼ばれます。**Update**のように、**Render**メソッドはまたメインクラスから呼ばれます。これは、フレームが[ID3D11DeviceContext](https://msdn.microsoft.com/library/windows/desktop/dn280498)インスタンスでメソッドを使うために、グラフィックスパイプラインが構築され処理されるメソッドです。これにより[ID3D11DeviceContext::DrawIndexed](https://msdn.microsoft.com/library/windows/desktop/ff476409)の最終コールを終了します。この呼出（または別の似た**ID3D11DeviceContext** で定義された **Draw**コール）が実際にパイプライン上実行することを理解することが重要です。特に、これはDirect3DがGPUとやり取りするとき
+このメソッドは、**Update**が終わった後、ゲームループ1回ごとに呼ばれます。**Update**のように、**Render**メソッドはまたメインクラスから呼ばれます。これは、フレームが[ID3D11DeviceContext](https://msdn.microsoft.com/library/windows/desktop/dn280498)インスタンスでメソッドを使うために、グラフィックスパイプラインが構築され処理されるメソッドです。これにより[ID3D11DeviceContext::DrawIndexed](https://msdn.microsoft.com/library/windows/desktop/ff476409)の最終コールを終了します。この呼出（または別の似た**ID3D11DeviceContext** で定義された **Draw**コール）が実際にパイプライン上実行することを理解することが重要です。特に、これはDirect3DがドローイングステートをセットするためにGPUとやり取りするとき、それぞれのパイプラインを走り、そしてスワップチェーンによって表示のためのレンダーターゲットバッファにピクセルの結果を書きます。可能であれば、特に死0ンにレンダリングされたオブジェクトがたくさんある場合は、CPUとGPU間の通信にオーバーヘッドがあるため、複数の描画呼び出しを一つに結合します。
 
+```cpp
+void Renderer::Render()
+{
+    // Use the Direct3D device context to draw.
+    ID3D11DeviceContext* context = m_deviceResources->GetDeviceContext();
+
+    ID3D11RenderTargetView* renderTarget = m_deviceResources->GetRenderTarget();
+    ID3D11DepthStencilView* depthStencil = m_deviceResources->GetDepthStencil();
+
+    context->UpdateSubresource(
+        m_pConstantBuffer.Get(),
+        0,
+        nullptr,
+        &m_constantBufferData,
+        0,
+        0
+        );
+
+    // Clear the render target and the z-buffer.
+    const float teal [] = { 0.098f, 0.439f, 0.439f, 1.000f };
+    context->ClearRenderTargetView(
+        renderTarget,
+        teal
+        );
+    context->ClearDepthStencilView(
+        depthStencil,
+        D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,
+        1.0f,
+        0);
+
+    // Set the render target.
+    context->OMSetRenderTargets(
+        1,
+        &renderTarget,
+        depthStencil
+        );
+
+    // Set up the IA stage by setting the input topology and layout.
+    UINT stride = sizeof(VertexPositionColor);
+    UINT offset = 0;
+
+    context->IASetVertexBuffers(
+        0,
+        1,
+        m_pVertexBuffer.GetAddressOf(),
+        &stride,
+        &offset
+        );
+
+    context->IASetIndexBuffer(
+        m_pIndexBuffer.Get(),
+        DXGI_FORMAT_R16_UINT,
+        0
+        );
+    
+    context->IASetPrimitiveTopology(
+        D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST
+        );
+
+    context->IASetInputLayout(m_pInputLayout.Get());
+
+    // Set up the vertex shader stage.
+    context->VSSetShader(
+        m_pVertexShader.Get(),
+        nullptr,
+        0
+        );
+
+    context->VSSetConstantBuffers(
+        0,
+        1,
+        m_pConstantBuffer.GetAddressOf()
+        );
+
+    // Set up the pixel shader stage.
+    context->PSSetShader(
+        m_pPixelShader.Get(),
+        nullptr,
+        0
+        );
+
+    // Calling Draw tells Direct3D to start sending commands to the graphics device.
+    context->DrawIndexed(
+        m_indexCount,
+        0,
+        0
+        );
+}
+```
