@@ -150,3 +150,37 @@ struct VS_INPUT
 
 シェーダーはインプットタイプと変換されるアウトプットタイプをメイン関数から取得します。頂点シェーダーは前のセクションで定義します。インプットタイプはVS_INPUT構造体です。そして適合するインプットレイアウトとC++構造体を定義します。構造体の配列は**CreateCube**メソッド内で頂点バッファの作成に使われます。
 
+頂点シェーダーはPS_INPUT構造体を返します。これは最小でも4要素(float4)の最終的な頂点位置情報を含まなくてはなりません。この位置情報は`SV_POSITION`と宣言されたシステムバリューセマンティクスを持っていなくてはなりません。GPUは次の描画処理に必要なデータを持っている必要があるためです。頂点シェーダーアウトプットとピクセルシェーダインプットは1:1対応ではありません。頂点シェーダーは頂点毎に与えられた一つの構造体を返します。しかし、ピクセルシェーダーはピクセルごとに実行されます。そのため、最初に頂点ごとのデータがラスタライゼーションステージに渡されます。このステージはピクセルが描画されたジオメトリをカバーしているかを決定し、頂点データ毎にそれぞれのピクセルを補間計算します。そのあと、ピクセル毎にピクセルシェーダを呼びます。補間は、ラスタライジングが値を出よくしたとき、デフォルトで動作します。そして、特に出力ベクトルデータ（光ベクトル、頂点ごとの法線と接戦など）の正しい処理には不可欠です。
+
+```hlsl
+struct PS_INPUT
+{
+    float4 Position : SV_POSITION;  // interpolated vertex position (system value)
+    float4 Color    : COLOR0;       // interpolated diffuse color
+};
+```
+
+
+# Review the vertex shader
+
+頂点シェーダーの例は、とてもシンプルです。頂点情報（位置とカラー）を受け取り、位置をモデル座標から投影座標へ変換し、ラスタライザへ返します。カラー値は位置情報を元に補間されていること、頂点シェーダーが色の計算を実行しなくても。別の値がそれぞれのピクセルに提供されていることに注意してください。
+
+```hlsl
+VS_OUTPUT main(VS_INPUT input) // main is the default function name
+{
+    VS_OUTPUT Output;
+
+    float4 pos = float4(input.vPos, 1.0f);
+
+    // Transform the position from object space to homogeneous projection space
+    pos = mul(pos, mWorld);
+    pos = mul(pos, View);
+    pos = mul(pos, Projection);
+    Output.Position = pos;
+
+    // Just pass through the color data
+    Output.Color = float4(input.vColor, 1.0f);
+
+    return Output;
+}
+```
