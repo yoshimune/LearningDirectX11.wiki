@@ -227,4 +227,5 @@ https://github.com/yoshimune/LearningDirectX11/tree/master/01_SimpleWindow/01_Si
 
 [Creating a Window](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/creating-a-window)  
 [Window Messages](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/window-messages)  
+[Writing the Window Procedure](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/writing-the-window-procedure)  
 [WinMain: The Application Entry Point](https://docs.microsoft.com/ja-jp/windows/desktop/learnwin32/winmain--the-application-entry-point)  
