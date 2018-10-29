@@ -89,7 +89,7 @@ swap_chain_desc.SampleDesc.Quality = 0;
 
 ## アダプタとファクトリ
 
-SwapChain(`IDXGISwapChain1`)は、デバイス('ID3D11Device')とおなじDXGIファクトリーから作成する必要があります。よって以下のような流れになります
+SwapChain(`IDXGISwapChain1`)は、デバイス( `ID3D11Device` )とおなじDXGIファクトリーから作成する必要があります。よって以下のような流れになります
 
 1. `ID3D11Device`インスタンスからDXGIアダプタ(`IDXGIAdapter`)インスタンスを取得
 2. `IDXGIAdapter`インスタンスからDXGIファクトリ(`IDXGIFactory2`)インスタンスを取得
