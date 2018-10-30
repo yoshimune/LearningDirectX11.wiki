@@ -79,3 +79,4 @@ DirectX11を理解し、DirectX11を利用したアプリケーションを作�
 * **[Work with DirectX device resources](https://docs.microsoft.com/ja-jp/windows/desktop/direct3dgetstarted/work-with-dxgi)**
 * **[Understand the Direct3D 11 rendering pipeline](https://docs.microsoft.com/ja-jp/windows/desktop/direct3dgetstarted/understand-the-directx-11-2-graphics-pipeline)**
 * **[Work with shaders and shader resources](https://docs.microsoft.com/ja-jp/windows/desktop/direct3dgetstarted/work-with-shaders-and-shader-resources)**
+

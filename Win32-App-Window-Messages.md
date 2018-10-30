@@ -41,7 +41,7 @@ DispatchMessage(&msg);
 
 [TranslateMessage](https://msdn.microsoft.com/library/windows/desktop/ms644955)関数はキーボード入力と関係しています。キーストロークを文字に変換します。この関数が実際にはどのように動作しているのかを知る必要はありません。この関数は[DispatchMessage](https://msdn.microsoft.com/library/windows/desktop/ms644934)の前に呼ばれることを覚えておいてください。
 
-[DispatchMessage](https://msdn.microsoft.com/library/windows/desktop/ms644934)関数はOSにメッセージのターゲットのウィンドウプロシージャが呼びだすように伝えます。別の言い方をすると、OSはウィンドウテーブル内のウィンドウハンドルをルックアップし、ウィンドウに関連付けられた関数ポインタを見つけ出し、その関数を呼び出します。
+[DispatchMessage](https://msdn.microsoft.com/library/windows/desktop/ms644934)関数はOSにメッセージのターゲットのウィンドウプロシージャを呼びだすように伝えます。別の言い方をすると、OSはウィンドウテーブル内のウィンドウハンドルをルックアップし、ウィンドウに関連付けられた関数ポインタを見つけ出し、その関数を呼び出します。
 
 例えば、ユーザーがマウス左ボタンを押したとすると、以下の一連のイベントが発生します。
 
