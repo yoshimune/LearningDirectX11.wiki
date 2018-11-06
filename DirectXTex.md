@@ -12,8 +12,6 @@ _DirectXTex_ ライブラリは、洗練されたDDSファイルを読み込む�
 
 # DirectXTexの使い方
 
-参考  
-[～プログラミング～ DirectXTexライブラリを導入しよう](https://araramistudio.jimdo.com/2017/10/13/%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0-directxtex%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%82%92%E5%B0%8E%E5%85%A5%E3%81%97%E3%82%88%E3%81%86/)
 
 ## DirectXTexライブラリをダウンロードする
 
@@ -45,8 +43,6 @@ Texconvは、ランタイム中で使われるテクスチャファイルのロ�
 
 キューブマップ、ボリュームマップ、テクスチャ配列を個別のファイルから生成する場合は **[Texassemble](https://github.com/Microsoft/DirectXTex/wiki/Texassemble)** を使用します。
 
-参考：[Texconv](https://github.com/Microsoft/DirectXTex/wiki/Texconv)
-
 ### Texconv をダウンロードする
 
 [Microsoft/DirectXTex/Releases](https://github.com/Microsoft/DirectXTex/releases/tag/aug2018b)から**[texconv.exe](https://github.com/Microsoft/DirectXTex/releases/download/aug2018b/texconv.exe)**をダウンロードします。
@@ -62,3 +58,15 @@ texconv -r sample.png -f RGBA
 * `texconv.exe`にパスを通すか、`texconv.exe`ファイルがある場所で実行してください。
 * `-r sample.png` : 変換元のファイルを指定しています
 * `-f RGBA` : 変換後のフォーマットを指定しています。
+
+変換に成功したら`sample.DDS`ファイルが生成されていると思います。このファイルをVisualStudioプロジェクトに追加してください。
+
+## 参考
+
+DirectXTex  
+[Microsoft/DirectXTex](https://github.com/Microsoft/DirectXTex)  
+[～プログラミング～ DirectXTexライブラリを導入しよう](https://araramistudio.jimdo.com/2017/10/13/%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0-directxtex%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%82%92%E5%B0%8E%E5%85%A5%E3%81%97%E3%82%88%E3%81%86/)  
+
+
+Texconv  
+[Texconv](https://github.com/Microsoft/DirectXTex/wiki/Texconv)
