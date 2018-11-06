@@ -21,16 +21,16 @@ https://github.com/Microsoft/DirectXTex
 
 クローンしたプロジェクトにはいくつかのVisualStudioソリューションファイルが含まれています。自身の環境にあったソリューションファイルを開きます。
 
-ビルドが成功すると、`DirectXTex/Bin`フォルダ配下に**DirectXTex.lib**ファイルが作成されます。
+ビルドが成功すると、`DirectXTex/Bin`フォルダ配下に **DirectXTex.lib** ファイルが作成されます。
 
 
 ## 自身のプロジェクトへライブラリを追加
 
-VisualStudioでプロジェクトを開き、[プロジェクト(P)]→[プロパティ(P)]を開きます。**[C/C++]→[全般]→[追加のインクルードディレクトリ]**を編集し、**DirectXTex.h**があるフォルダを追加します。
+VisualStudioでプロジェクトを開き、[プロジェクト(P)]→[プロパティ(P)]を開きます。 **[C/C++]→[全般]→[追加のインクルードディレクトリ]** を編集し、**DirectXTex.h** があるフォルダを追加します。
 
 ![](images/DirectXTex/1.png)
 
-次に、**[リンカー]→[全般]→[追加のライブラリディレクトリ]**に**DirectXTex.lib**があるフォルダを追加します
+次に、 **[リンカー]→[全般]→[追加のライブラリディレクトリ]** に **DirectXTex.lib** があるフォルダを追加します
 
 ![](images/DirectXTex/2.png)
 
