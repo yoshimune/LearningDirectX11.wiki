@@ -1,3 +1,5 @@
+DirectX 11 には画像ファイルからテクスチャを読み込む関数がありません。そこで、 **[DirectXTex](https://github.com/Microsoft/DirectXTex)** というライブラリを使用して、DirectX11に適した画像ファイルの生成とテクスチャの読み込みを行います。
+
 DirectXTexは`.DDS`ファイルの作成・読み込みをおこなうためのライブラリです。値サイズ、フォーマット変換、ミップマップ生成、Direct3Dのためのブロック圧縮、ハイトマップをノーマルマップに変換する、なども行います。このライブラリはWindows Image Component(WIC)APIを使用しています。
 
 # DirectXTex vs DirectX Tool Kit
