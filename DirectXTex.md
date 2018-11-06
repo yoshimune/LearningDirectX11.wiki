@@ -12,7 +12,6 @@ _DirectXTex_ ライブラリは、洗練されたDDSファイルを読み込む�
 
 # DirectXTexの使い方
 
-
 ## DirectXTexライブラリをダウンロードする
 
 https://github.com/Microsoft/DirectXTex  
