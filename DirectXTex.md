@@ -44,7 +44,7 @@ Texconvは、ランタイム中で使われるテクスチャファイルのロ�
 
 ### Texconv をダウンロードする
 
-[Microsoft/DirectXTex/Releases](https://github.com/Microsoft/DirectXTex/releases/tag/aug2018b)から**[texconv.exe](https://github.com/Microsoft/DirectXTex/releases/download/aug2018b/texconv.exe)**をダウンロードします。
+[Microsoft/DirectXTex/Releases](https://github.com/Microsoft/DirectXTex/releases/tag/aug2018b)から **[texconv.exe](https://github.com/Microsoft/DirectXTex/releases/download/aug2018b/texconv.exe)** をダウンロードします。
 
 ### .DDS ファイルを作成する
 
